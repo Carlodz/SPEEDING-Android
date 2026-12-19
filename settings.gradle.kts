@@ -12,6 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-
-rootProject.name = "SPEEDING"
+rootProject.name = "SPEEDING-Android"
 include(":app")
