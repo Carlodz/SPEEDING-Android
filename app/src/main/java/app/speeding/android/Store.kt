@@ -61,6 +61,22 @@ object Store {
         get() = sp.getString("sent", "[]") ?: "[]"
         set(v) = sp.edit().putString("sent", v).apply()
 
+    // ---- file transfer over the same Wi-Fi (PC address from the Windows "File transfer" QR code) ----
+    var lanBase: String
+        get() = sp.getString("lanbase", "") ?: ""
+        set(v) = sp.edit().putString("lanbase", v).apply()
+    var lanKey: String
+        get() = sp.getString("lankey", "") ?: ""
+        set(v) = sp.edit().putString("lankey", v).apply()
+    var lanHost: String
+        get() = sp.getString("lanhost", "") ?: ""
+        set(v) = sp.edit().putString("lanhost", v).apply()
+    val lanLinked: Boolean get() = lanBase.isNotEmpty() && lanKey.isNotEmpty()
+
+    fun clearLan() {
+        sp.edit().remove("lanbase").remove("lankey").remove("lanhost").apply()
+    }
+
     val linked: Boolean get() = pcId.isNotEmpty() && pcKey.isNotEmpty()
 
     fun clearPair() {

@@ -89,6 +89,9 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:2px 0}
 .sv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .spk{width:100%;height:60px;display:block}.spk .ln{fill:none;stroke:var(--ac);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.spk .ar{fill:rgba(var(--rgb),.18);stroke:none}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tri b{font-size:22px;font-weight:700;display:block;margin-top:4px}
+.fl{display:flex;flex-direction:column;gap:8px}.fi{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:10px 12px;position:relative;overflow:hidden}
+.fi .pf{border-radius:0}.fi>*:not(.pf){position:relative}.fi .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px}.fi .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fi .n small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.fi.fail .n small{color:#ff8a8e}.fi.done .n small{color:#8be07f}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;background:#2b2850;color:#fff;border-radius:14px;padding:13px 16px;font-size:13.5px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:50}
 #toast.on{opacity:1;transform:none}
 </style></head><body>
@@ -128,6 +131,16 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:2px 0}
   <p data-i="pchelp"></p>
   <div class="two"><button class="big c" id="rescan"><span data-i="scanagain"></span></button><button class="big d" id="unlink"><span data-i="unlink"></span></button></div>
  </div>
+ <div class="card" id="lan">
+  <h3 data-i="lantitle"></h3>
+  <div id="lanoff"><p data-i="lanhint"></p><button class="big a" id="lanscan" style="width:100%;margin-top:12px"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg><span data-i="scan"></span></button></div>
+  <div id="lanon" hidden>
+   <div class="row"><i class="dt" id="landot"></i><span id="lanname"></span><b id="lanst"></b></div>
+   <div class="two" style="margin-top:12px"><button class="big a" id="lansend"><svg viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.6 8.9 12 4.5l4.4 4.4M4.5 14.5v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg><span data-i="lansend"></span></button><button class="big d" id="lanunl"><span data-i="unlink"></span></button></div>
+   <div class="lbl" style="margin:14px 0 0" data-i="lanfrompc"></div><div class="fl" id="lanfiles"></div>
+   <div class="lbl" style="margin:14px 0 0" data-i="lantr"></div><div class="fl" id="lantr"></div>
+  </div>
+ </div>
 </section>
 <!-- ============ settings ============ -->
 <section class="pg" id="p2">
@@ -138,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:2px 0}
   <div class="row v"><div><span data-i="jobs"></span><b id="jbv"></b></div><input type="range" id="jb" min="1" max="4"></div>
   <p class="small" data-i="savedin"></p></div>
  <div class="card"><h3 data-i="engine"></h3><div class="row"><span id="engv"></span></div><button class="big c" id="engu"><span data-i="engupd"></span></button></div>
- <p class="small" style="text-align:center">SPEEDING for Android 1.0 · Carlodz</p>
+ <p class="small" style="text-align:center">SPEEDING for Android 1.1 · Carlodz</p>
 </section>
 <section class="pg" id="p3">
  <div class="card" style="align-items:center;text-align:center">
@@ -164,7 +177,7 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:2px 0}
 <script>
 const $=id=>document.getElementById(id);
 const L={
-en:{tabspeed:'Speed',st_start:'Start test',st_cancel:'Cancel test',st_ready:'Ready to test',st_ping:'Checking latency..',st_down:'Checking download speed..',st_up:'Checking upload speed..',st_done:'Test complete',st_err:'Test failed. Check your connection.',st_stopped:'Test cancelled',down:'Download',up:'Upload',latency:'Latency ms',jitter:'Jitter ms',loss:'Packet loss %',stserver:'Server: Cloudflare, closest location',placeholder:'Paste a video or file link',video:'Video',audio:'Audio',quality:'Quality',format:'Format',best:'Best',dlhere:'Download on phone',sendpc:'Send to PC',downloads:'Downloads',empty:'Nothing yet. Paste a link above.',
+en:{lantitle:'Files over Wi-Fi',lanhint:'Send files between the phone and the PC on the same Wi-Fi. On the PC open SPEEDING > Phone > File transfer and scan its code.',lansend:'Send files to PC',lanfrompc:'Files from the PC',lannofiles:'Nothing shared yet. On the PC, drop files in the File transfer card.',lantr:'Transfers',lanlost:'PC not reachable',t_lanlinked:'Linked. File transfer is ready',t_lanfail:'Could not reach the PC. Same Wi-Fi? Windows firewall?',t_lansent:'Sending to the PC...',t_lanfirst:'Scan the PC File transfer code first (PC tab)',tabspeed:'Speed',st_start:'Start test',st_cancel:'Cancel test',st_ready:'Ready to test',st_ping:'Checking latency..',st_down:'Checking download speed..',st_up:'Checking upload speed..',st_done:'Test complete',st_err:'Test failed. Check your connection.',st_stopped:'Test cancelled',down:'Download',up:'Upload',latency:'Latency ms',jitter:'Jitter ms',loss:'Packet loss %',stserver:'Server: Cloudflare, closest location',placeholder:'Paste a video or file link',video:'Video',audio:'Audio',quality:'Quality',format:'Format',best:'Best',dlhere:'Download on phone',sendpc:'Send to PC',downloads:'Downloads',empty:'Nothing yet. Paste a link above.',
  tabdl:'Downloads',tabpc:'PC',tabset:'Settings',eng_prep:'Preparing the video engine (first start only, a few seconds)...',eng_fail:'The video engine could not start: ',eng_ok:'Ready',eng_wait:'Starting...',
  waiting:'Waiting...',processing:'Processing...',saving:'Saving to Downloads...',extracting:'Extracting',paused:'Paused',failed:'Failed',done:'Done',sentwait:'Sent to the PC · waiting for it',pcoff:'PC is offline · starts when it is on',
  pctitle:'Link to your PC',pc1:'On the PC open SPEEDING and go to the Phone page.',pc2:'Press "Scan QR code" below and point the camera at the code.',pc3:'Then paste a link here and press "Send to PC". The PC downloads it and you follow the progress here.',scan:'Scan QR code',
@@ -172,7 +185,7 @@ en:{tabspeed:'Speed',st_start:'Start test',st_cancel:'Cancel test',st_ready:'Rea
  language:'Language',speedset:'Downloads',conn:'Connections per download',limit:'Speed limit',unlimited:'Unlimited',jobs:'Downloads at the same time',savedin:'Finished files are saved in Downloads/Speeding.',engine:'Video engine',engupd:'Update the video engine',
  t_sent:'Sent to the PC',t_linked:'Linked to the PC',t_badqr:'This is not a SPEEDING code',t_network:'No connection to the SPEEDING website',t_server:'The SPEEDING website did not answer. Try again in a minute.',t_notlinked:'Link a PC first (PC tab)',t_unlinked:'The PC code changed. Scan the new code.',t_badlink:'This is not a valid link',t_dup:'Already downloading, or not a valid link',t_magnet:'Magnet links can only be sent to the PC',t_updated:'Video engine updated',t_uptodate:'Video engine is up to date',t_updatefail:'Could not update the video engine',t_noopen:'No app can open this file. Look in Downloads/Speeding.',t_nolink:'Paste a link first',t_pcfirst:'Link a PC first: open the PC tab',
  err_unlinked:'The PC code changed. Scan the new code from the PC.',err_network:'No connection to the SPEEDING website',err_server:'The SPEEDING website did not answer'},
-ar:{tabspeed:'السرعة',st_start:'ابدأ الاختبار',st_cancel:'إلغاء الاختبار',st_ready:'جاهز للاختبار',st_ping:'جارٍ فحص زمن الاستجابة..',st_down:'جارٍ فحص سرعة التحميل..',st_up:'جارٍ فحص سرعة الرفع..',st_done:'اكتمل الاختبار',st_err:'فشل الاختبار. تحقق من الاتصال.',st_stopped:'أُلغي الاختبار',down:'التحميل',up:'الرفع',latency:'الاستجابة ms',jitter:'التذبذب ms',loss:'فقد الحزم %',stserver:'الخادم: Cloudflare، أقرب موقع',placeholder:'ألصق رابط فيديو أو ملف',video:'فيديو',audio:'صوت',quality:'الجودة',format:'الصيغة',best:'الأفضل',dlhere:'تحميل على الهاتف',sendpc:'إرسال إلى الحاسوب',downloads:'التحميلات',empty:'لا شيء بعد. ألصق رابطاً بالأعلى.',
+ar:{lantitle:'الملفات عبر الواي فاي',lanhint:'أرسل الملفات بين الهاتف والحاسوب على نفس الواي فاي. على الحاسوب افتح SPEEDING > الهاتف > نقل الملفات وامسح رمزه.',lansend:'إرسال ملفات إلى الحاسوب',lanfrompc:'ملفات من الحاسوب',lannofiles:'لا شيء مشارك بعد. على الحاسوب أفلت الملفات في بطاقة نقل الملفات.',lantr:'التحويلات',lanlost:'تعذّر الوصول إلى الحاسوب',t_lanlinked:'تم الربط. نقل الملفات جاهز',t_lanfail:'تعذّر الوصول إلى الحاسوب. نفس الواي فاي؟ جدار حماية Windows؟',t_lansent:'جارٍ الإرسال إلى الحاسوب...',t_lanfirst:'امسح رمز نقل الملفات من الحاسوب أولاً (تبويب الحاسوب)',tabspeed:'السرعة',st_start:'ابدأ الاختبار',st_cancel:'إلغاء الاختبار',st_ready:'جاهز للاختبار',st_ping:'جارٍ فحص زمن الاستجابة..',st_down:'جارٍ فحص سرعة التحميل..',st_up:'جارٍ فحص سرعة الرفع..',st_done:'اكتمل الاختبار',st_err:'فشل الاختبار. تحقق من الاتصال.',st_stopped:'أُلغي الاختبار',down:'التحميل',up:'الرفع',latency:'الاستجابة ms',jitter:'التذبذب ms',loss:'فقد الحزم %',stserver:'الخادم: Cloudflare، أقرب موقع',placeholder:'ألصق رابط فيديو أو ملف',video:'فيديو',audio:'صوت',quality:'الجودة',format:'الصيغة',best:'الأفضل',dlhere:'تحميل على الهاتف',sendpc:'إرسال إلى الحاسوب',downloads:'التحميلات',empty:'لا شيء بعد. ألصق رابطاً بالأعلى.',
  tabdl:'التحميلات',tabpc:'الحاسوب',tabset:'الإعدادات',eng_prep:'جارٍ تجهيز محرك الفيديو (أول تشغيل فقط، بضع ثوانٍ)...',eng_fail:'تعذّر تشغيل محرك الفيديو: ',eng_ok:'جاهز',eng_wait:'جارٍ التشغيل...',
  waiting:'في الانتظار...',processing:'جارٍ المعالجة...',saving:'جارٍ الحفظ في التنزيلات...',extracting:'جارٍ الاستخراج',paused:'متوقف',failed:'فشل',done:'تم',sentwait:'أُرسل إلى الحاسوب · في انتظاره',pcoff:'الحاسوب غير متصل · سيبدأ عند تشغيله',
  pctitle:'اربط حاسوبك',pc1:'على الحاسوب افتح SPEEDING وادخل إلى صفحة «الهاتف».',pc2:'اضغط «مسح رمز QR» بالأسفل ووجّه الكاميرا نحو الرمز.',pc3:'بعدها ألصق رابطاً هنا واضغط «إرسال إلى الحاسوب». الحاسوب يحمّله وتتابع النسبة هنا.',scan:'مسح رمز QR',
@@ -180,7 +193,7 @@ ar:{tabspeed:'السرعة',st_start:'ابدأ الاختبار',st_cancel:'إل
  language:'اللغة',speedset:'التحميل',conn:'الاتصالات لكل تحميل',limit:'حد السرعة',unlimited:'بلا حد',jobs:'تحميلات في نفس الوقت',savedin:'تُحفظ الملفات المكتملة في Downloads/Speeding.',engine:'محرك الفيديو',engupd:'تحديث محرك الفيديو',
  t_sent:'أُرسل إلى الحاسوب',t_linked:'تم الربط بالحاسوب',t_badqr:'هذا ليس رمز SPEEDING',t_network:'لا يوجد اتصال بموقع SPEEDING',t_server:'موقع SPEEDING لم يستجب. حاول بعد دقيقة.',t_notlinked:'اربط حاسوباً أولاً (تبويب الحاسوب)',t_unlinked:'تغيّر رمز الحاسوب. امسح الرمز الجديد.',t_badlink:'هذا ليس رابطاً صالحاً',t_dup:'قيد التحميل بالفعل، أو الرابط غير صالح',t_magnet:'روابط الماغنت تُرسل إلى الحاسوب فقط',t_updated:'تم تحديث محرك الفيديو',t_uptodate:'محرك الفيديو محدّث',t_updatefail:'تعذّر تحديث محرك الفيديو',t_noopen:'لا يوجد تطبيق يفتح هذا الملف. انظر في Downloads/Speeding.',t_nolink:'ألصق رابطاً أولاً',t_pcfirst:'اربط حاسوباً أولاً: افتح تبويب الحاسوب',
  err_unlinked:'تغيّر رمز الحاسوب. امسح الرمز الجديد من الحاسوب.',err_network:'لا يوجد اتصال بموقع SPEEDING',err_server:'موقع SPEEDING لم يستجب'},
-fr:{tabspeed:'Vitesse',st_start:'Lancer le test',st_cancel:'Annuler le test',st_ready:'Prêt à tester',st_ping:'Mesure de la latence..',st_down:'Mesure du débit descendant..',st_up:'Mesure du débit montant..',st_done:'Test terminé',st_err:'Échec du test. Vérifiez la connexion.',st_stopped:'Test annulé',down:'Descendant',up:'Montant',latency:'Latence ms',jitter:'Gigue ms',loss:'Perte de paquets %',stserver:'Serveur : Cloudflare, lieu le plus proche',placeholder:'Collez un lien de vidéo ou de fichier',video:'Vidéo',audio:'Audio',quality:'Qualité',format:'Format',best:'Meilleure',dlhere:'Télécharger sur le téléphone',sendpc:'Envoyer au PC',downloads:'Téléchargements',empty:'Rien pour l’instant. Collez un lien ci-dessus.',
+fr:{lantitle:'Fichiers via Wi-Fi',lanhint:'Échangez des fichiers entre le téléphone et le PC sur le même Wi-Fi. Sur le PC ouvrez SPEEDING > Téléphone > Transfert de fichiers et scannez son code.',lansend:'Envoyer des fichiers au PC',lanfrompc:'Fichiers du PC',lannofiles:'Rien de partagé. Sur le PC, déposez des fichiers dans la carte Transfert de fichiers.',lantr:'Transferts',lanlost:'PC injoignable',t_lanlinked:'Lié. Le transfert de fichiers est prêt',t_lanfail:'PC injoignable. Même Wi-Fi ? Pare-feu Windows ?',t_lansent:'Envoi au PC...',t_lanfirst:'Scannez d’abord le code Transfert de fichiers du PC (onglet PC)',tabspeed:'Vitesse',st_start:'Lancer le test',st_cancel:'Annuler le test',st_ready:'Prêt à tester',st_ping:'Mesure de la latence..',st_down:'Mesure du débit descendant..',st_up:'Mesure du débit montant..',st_done:'Test terminé',st_err:'Échec du test. Vérifiez la connexion.',st_stopped:'Test annulé',down:'Descendant',up:'Montant',latency:'Latence ms',jitter:'Gigue ms',loss:'Perte de paquets %',stserver:'Serveur : Cloudflare, lieu le plus proche',placeholder:'Collez un lien de vidéo ou de fichier',video:'Vidéo',audio:'Audio',quality:'Qualité',format:'Format',best:'Meilleure',dlhere:'Télécharger sur le téléphone',sendpc:'Envoyer au PC',downloads:'Téléchargements',empty:'Rien pour l’instant. Collez un lien ci-dessus.',
  tabdl:'Téléch.',tabpc:'PC',tabset:'Réglages',eng_prep:'Préparation du moteur vidéo (premier lancement, quelques secondes)...',eng_fail:'Le moteur vidéo n’a pas pu démarrer : ',eng_ok:'Prêt',eng_wait:'Démarrage...',
  waiting:'En attente...',processing:'Traitement...',saving:'Enregistrement dans Téléchargements...',extracting:'Extraction',paused:'En pause',failed:'Échec',done:'Terminé',sentwait:'Envoyé au PC · en attente',pcoff:'PC hors ligne · démarre dès qu’il est allumé',
  pctitle:'Lier votre PC',pc1:'Sur le PC, ouvrez SPEEDING et allez sur la page Téléphone.',pc2:'Appuyez sur « Scanner le QR code » ci-dessous et visez le code avec la caméra.',pc3:'Collez ensuite un lien ici et appuyez sur « Envoyer au PC ». Le PC le télécharge et vous suivez la progression ici.',scan:'Scanner le QR code',
@@ -283,6 +296,28 @@ function renderPc(){
  $('pcst').textContent=t(p.online?'pcon':'pcoffl');
  const er=$('pcerr');er.hidden=!p.err;if(p.err)er.textContent=t('err_'+p.err);
 }
+// ---- Wi-Fi file transfer (PC <-> phone) ----
+$('lanscan').onclick=()=>Native.scan();$('lansend').onclick=()=>Native.lanPick();$('lanunl').onclick=()=>Native.lanUnlink();
+const DL='<svg viewBox="0 0 24 24"><path d="M12 4v10M7.6 10 12 14.4l4.4-4.4M5 18.5h14"/></svg>';
+function lanRow(){const el=document.createElement('div');el.className='fi';el.innerHTML='<div class="pf"></div><div class="n"><span></span><small></small></div><button class="rb"></button>';return{el,pf:el.querySelector('.pf'),nm:el.querySelector('.n span'),sm:el.querySelector('small'),bt:el.querySelector('.rb')}}
+function fillList(box,arr,key,fn){
+ const have={};[...box.children].forEach(c=>have[c.dataset.k]=c);const keep={};
+ arr.forEach((x,n)=>{const k=key(x);keep[k]=1;let c=have[k];if(!c){const r=lanRow();c=r.el;c._r=r;c.dataset.k=k;}fn(c._r,x);if(box.children[n]!==c)box.insertBefore(c,box.children[n]||null)});
+ [...box.children].forEach(c=>{if(!keep[c.dataset.k])c.remove()});
+}
+function renderLan(){
+ const l=S.lan;$('lanoff').hidden=l.linked;$('lanon').hidden=!l.linked;if(!l.linked)return;
+ $('lanname').textContent=l.host||'PC';$('landot').className='dt '+(l.online?'on':'bad');$('lanst').textContent=t(l.online?'pcon':'lanlost');
+ const fb=$('lanfiles');
+ if(!l.files.length){if(!fb.querySelector('.small')){fb.textContent='';const p=document.createElement('p');p.className='small';fb.append(p)}fb.querySelector('.small').textContent=t('lannofiles')}
+ else{const sm=fb.querySelector('.small');if(sm)sm.remove();
+  fillList(fb,l.files,f=>'f'+f.id,(r,f)=>{r.nm.textContent=f.name;r.sm.textContent=fmt(f.size);r.pf.style.width='0';r.bt.innerHTML=DL;r.bt.onclick=()=>Native.lanDownload(f.id)})}
+ fillList($('lantr'),l.transfers,x=>'t'+x.id,(r,x)=>{
+  r.el.className='fi '+x.state;r.nm.textContent=(x.up?'\u2191 ':'\u2193 ')+x.name;
+  const pc=x.state==='done'?100:x.size>0?Math.min(100,x.got/x.size*100):0;r.pf.style.width=pc+'%';
+  r.sm.textContent=x.state==='run'?Math.floor(pc)+'% · '+fmt(x.got)+(x.size?' / '+fmt(x.size):''):x.state==='done'?t('done')+' · '+fmt(x.size||x.got):t('failed')+(x.msg?' · '+x.msg:'');
+  r.bt.hidden=x.state==='run';r.bt.innerHTML=SV.x;r.bt.onclick=()=>Native.lanClear(x.id)});
+}
 // ---- settings page ----
 let editing=0,saveT=null;
 function renderSet(){
@@ -320,7 +355,7 @@ function tick(){
  if(!tick.init){tick.init=1;const sys=(()=>{try{return Native.systemLang()}catch(e){return'en'}})();lang=L[s.settings.lang]?s.settings.lang:(L[sys]?sys:'en');applyLang()}
  s.toasts.forEach(toast);
  if(s.shared){$('u').value=s.shared;go(0)}
- renderEng();render();renderPc();renderSet();renderSpeed();
+ renderEng();render();renderPc();renderLan();renderSet();renderSpeed();
 }
 chips();applyLang();tick();setInterval(tick,900);
 </script></body></html>

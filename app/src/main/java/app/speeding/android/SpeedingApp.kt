@@ -8,6 +8,7 @@ class SpeedingApp : Application() {
         Store.init(this)
         JobManager.app = this
         Relay.load()
+        Lan.host = Store.lanHost
         Engine.init(this)
     }
 }

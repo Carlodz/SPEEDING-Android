@@ -24,3 +24,12 @@ You can also share a link from YouTube/browser to SPEEDING (Share > SPEEDING) an
 - yt-dlp updates itself (twice a day at most) or with Settings > Update the video engine, because sites change often.
 - Not on Android: torrents / magnet (send them to the PC) and auto-extract of archives.
 - The PC link goes through your website; the QR contains a secret key. "Unlink all phones" in Windows makes a new one.
+
+## File transfer over Wi-Fi (new)
+Needs SPEEDING for Windows 2.4.0 (Phone page > **File transfer** card). No website and no internet needed, only the same Wi-Fi.
+1. Windows: Phone page shows a second QR code in the **File transfer** card.
+2. Android: **PC** tab > **Files over Wi-Fi** > **Scan QR code**.
+3. **Send files to PC** picks files and sends them (they land in `Downloads/From phone` on the PC).
+   You can also share files from the gallery / Files app to SPEEDING.
+4. Files the PC shared appear in **Files from the PC**: tap the arrow to save them in `Downloads/Speeding`.
+Transfers continue while the app is open.

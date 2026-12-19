@@ -23,6 +23,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="SPEEDING"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Speeding">
 
         <activity
@@ -40,6 +41,13 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- files shared from the gallery / Files app are sent to the PC over Wi-Fi -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
             </intent-filter>
             <!-- opening the QR code with the normal camera app links the phone too -->
             <intent-filter>

@@ -16,6 +16,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 import com.journeyapps.barcodescanner.ScanContract
@@ -30,6 +31,11 @@ class MainActivity : AppCompatActivity() {
     private val scanner = registerForActivityResult(ScanContract()) { r ->
         val text = r.contents
         if (text != null) linkAsync(text)
+    }
+
+    /** files picked on the phone to send to the PC */
+    private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        for (u in uris) Lan.upload(this, u)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,10 +75,12 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         Relay.start()
+        Lan.start()
     }
 
     override fun onStop() {
         Relay.stop()
+        Lan.stop()
         super.onStop()
     }
 
@@ -90,7 +98,31 @@ class MainActivity : AppCompatActivity() {
     /** a link shared from another app, or a speeding://pair... link opened from the camera */
     private fun handleIntent(i: Intent?) {
         if (i == null) return
-        if (i.action == Intent.ACTION_SEND) {
+        if (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_SEND_MULTIPLE) {
+            // files shared from the gallery / Files app go straight to the PC (when the PC file transfer is linked)
+            val uris = ArrayList<Uri>()
+            val many: ArrayList<Uri>?
+            val one: Uri?
+            if (Build.VERSION.SDK_INT >= 33) {
+                many = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                one = i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                many = i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                @Suppress("DEPRECATION")
+                one = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            }
+            if (many != null) uris.addAll(many)
+            if (one != null) uris.add(one)
+            if (uris.isNotEmpty()) {
+                if (Store.lanLinked) {
+                    for (u in uris) Lan.upload(this, u)
+                    Toasts.push("lansent")
+                } else {
+                    Toasts.push("lanfirst")
+                }
+                return
+            }
             val text = i.getStringExtra(Intent.EXTRA_TEXT) ?: ""
             val m = Regex("https?://\\S+").find(text)
             if (m != null) shared = m.value
@@ -102,8 +134,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun linkAsync(text: String) {
         Thread {
-            val e = Relay.link(text)
-            Toasts.push(if (e.isEmpty()) "linked" else e)
+            // the Windows "File transfer" code is a local address (http://...), the other one is speeding://pair...
+            if (text.trim().startsWith("http://")) {
+                val e = Lan.link(text)
+                Toasts.push(if (e.isEmpty()) "lanlinked" else e)
+            } else {
+                val e = Relay.link(text)
+                Toasts.push(if (e.isEmpty()) "linked" else e)
+            }
         }.start()
     }
 
@@ -136,6 +174,7 @@ class MainActivity : AppCompatActivity() {
             o.put("jobs", a)
             o.put("pc", JSONObject().put("linked", Store.linked).put("name", Relay.pcName).put("online", Relay.pcOnline).put("waiting", Relay.waiting).put("err", Relay.err))
             o.put("remote", Relay.snapshot())
+            o.put("lan", Lan.json())
             o.put("settings", JSONObject().put("threads", Store.threads).put("limit", Store.limit).put("jobs", Store.jobs).put("lang", Store.lang))
             val t = JSONArray()
             while (true) {
@@ -196,6 +235,27 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun unlink() {
             Relay.unlink()
+        }
+
+        /** choose files on the phone and send them to the PC over Wi-Fi */
+        @JavascriptInterface
+        fun lanPick() {
+            runOnUiThread { picker.launch(arrayOf("*/*")) }
+        }
+
+        @JavascriptInterface
+        fun lanDownload(id: String) {
+            Lan.download(this@MainActivity, id)
+        }
+
+        @JavascriptInterface
+        fun lanClear(id: String) {
+            Lan.remove(id)
+        }
+
+        @JavascriptInterface
+        fun lanUnlink() {
+            Lan.unlink()
         }
 
         @JavascriptInterface
