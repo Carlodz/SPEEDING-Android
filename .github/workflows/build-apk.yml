@@ -14,7 +14,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # The runner already ships the Android SDK, so skip android-actions/setup-android
+      # (it fails when the preinstalled cmdline-tools version differs from what it expects).
+      - name: Prepare Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
       - name: Build APK
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Name the file
