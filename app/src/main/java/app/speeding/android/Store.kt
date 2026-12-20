@@ -40,6 +40,11 @@ object Store {
         get() = sp.getString("lang", "") ?: ""
         set(v) = sp.edit().putString("lang", v).apply()
 
+    /** accent color of the app: violet | blue | green | orange | pink | red */
+    var accent: String
+        get() = (sp.getString("accent", "violet") ?: "violet").let { if (it in listOf("violet", "blue", "green", "orange", "pink", "red")) it else "violet" }
+        set(v) = sp.edit().putString("accent", v).apply()
+
     var lastEngineCheck: Long
         get() = sp.getLong("engchk", 0L)
         set(v) = sp.edit().putLong("engchk", v).apply()

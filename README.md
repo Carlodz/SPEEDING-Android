@@ -11,6 +11,9 @@ Video / audio downloader for the phone (yt-dlp + FFmpeg inside the app, same qua
 
 Or with Android Studio: open this folder, wait for Gradle, press Run (JDK 17).
 
+## Video sites inside the app
+Press the YouTube icon next to the link box and pick a site: YouTube, Dailymotion, Vimeo, Internet Archive, TED, Twitch, ARTE, PBS, DW or Al Jazeera. (Any other link from any site that yt-dlp supports still works when you paste it in the link box.) It opens like a browser (search, browse, play). Open a video and press the arrow in the top bar to download it on the phone, or PC to send it to the PC. It uses the quality and format chosen on the Downloads page. The Back button goes back in YouTube, then closes it.
+
 ## Link with Windows
 1. Deploy the new website files first (the zip with `relay.js`), then install SPEEDING for Windows 2.3.0.
 2. Windows: **Phone** page shows a QR code.
@@ -27,8 +30,8 @@ You can also share a link from YouTube/browser to SPEEDING (Share > SPEEDING) an
 
 ## File transfer over Wi-Fi (new)
 Needs SPEEDING for Windows 2.4.0 (Phone page > **File transfer** card). No website and no internet needed, only the same Wi-Fi.
-1. Windows: Phone page shows a second QR code in the **File transfer** card.
-2. Android: **PC** tab > **Files over Wi-Fi** > **Scan QR code**.
+1. Windows: the Phone page shows ONE QR code. It links the phone for links (through the website) and for file transfer (same Wi-Fi) at the same time.
+2. Android: **PC** tab > **Scan QR code** (or **Files over Wi-Fi** > **Scan QR code**, same code).
 3. **Send files to PC** picks files and sends them (they land in `Downloads/From phone` on the PC).
    You can also share files from the gallery / Files app to SPEEDING.
 4. Files the PC shared appear in **Files from the PC**: tap the arrow to save them in `Downloads/Speeding`.

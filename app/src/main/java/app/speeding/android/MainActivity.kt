@@ -15,6 +15,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -26,6 +27,7 @@ import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
+    private lateinit var ytb: YtBrowser
     @Volatile private var shared = ""
 
     private val scanner = registerForActivityResult(ScanContract()) { r ->
@@ -42,7 +44,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         web.setBackgroundColor(Color.BLACK)
-        setContentView(web)
+        val root = FrameLayout(this)
+        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+        ytb = YtBrowser(this, root)
 
         val s = web.settings
         s.javaScriptEnabled = true
@@ -64,12 +69,18 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (ytb.back()) return
                 moveTaskToBack(true)
             }
         })
         addOnNewIntentListener { i -> handleIntent(i) }
         askPermissions()
         handleIntent(intent)
+    }
+
+    override fun onDestroy() {
+        ytb.destroy()
+        super.onDestroy()
     }
 
     override fun onStart() {
@@ -134,13 +145,33 @@ class MainActivity : AppCompatActivity() {
 
     private fun linkAsync(text: String) {
         Thread {
-            // the Windows "File transfer" code is a local address (http://...), the other one is speeding://pair...
-            if (text.trim().startsWith("http://")) {
-                val e = Lan.link(text)
+            // ONE code from Windows: speeding://pair?id=..&k=..&s=..&h=ip:port&t=token
+            // (id/k/s = link through the website, h/t = file transfer over the same Wi-Fi).
+            // An old code that is only a local address (http://...) still works.
+            val t = text.trim()
+            if (t.startsWith("http://")) {
+                val e = Lan.link(t)
                 Toasts.push(if (e.isEmpty()) "lanlinked" else e)
             } else {
-                val e = Relay.link(text)
-                Toasts.push(if (e.isEmpty()) "linked" else e)
+                var lan = ""
+                try {
+                    val u = Uri.parse(t)
+                    val h = u.getQueryParameter("h") ?: ""
+                    val k = u.getQueryParameter("t") ?: ""
+                    if (h.isNotEmpty() && k.isNotEmpty()) lan = "http://" + h + "/?t=" + k
+                } catch (e: Exception) {
+                    // no Wi-Fi part in the code
+                }
+                val r = Relay.link(t)
+                val l = if (lan.isEmpty()) "" else Lan.link(lan)
+                Toasts.push(
+                    when {
+                        r.isEmpty() && l.isEmpty() -> "linked"
+                        r.isEmpty() -> "linked"          // linked to the PC; only the Wi-Fi part failed (other network)
+                        lan.isNotEmpty() && l.isEmpty() -> "lanlinked"   // website unreachable, Wi-Fi works
+                        else -> r
+                    }
+                )
             }
         }.start()
     }
@@ -175,7 +206,7 @@ class MainActivity : AppCompatActivity() {
             o.put("pc", JSONObject().put("linked", Store.linked).put("name", Relay.pcName).put("online", Relay.pcOnline).put("waiting", Relay.waiting).put("err", Relay.err))
             o.put("remote", Relay.snapshot())
             o.put("lan", Lan.json())
-            o.put("settings", JSONObject().put("threads", Store.threads).put("limit", Store.limit).put("jobs", Store.jobs).put("lang", Store.lang))
+            o.put("settings", JSONObject().put("threads", Store.threads).put("limit", Store.limit).put("jobs", Store.jobs).put("lang", Store.lang).put("accent", Store.accent))
             val t = JSONArray()
             while (true) {
                 val x = Toasts.q.poll() ?: break
@@ -266,6 +297,7 @@ class MainActivity : AppCompatActivity() {
                 if (o.has("limit")) Store.limit = o.getInt("limit")
                 if (o.has("jobs")) Store.jobs = o.getInt("jobs")
                 if (o.has("lang")) Store.lang = o.getString("lang")
+                if (o.has("accent")) Store.accent = o.getString("accent")
                 JobManager.pump()
             } catch (e: Exception) {
                 // ignore a malformed message
@@ -290,6 +322,12 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun speedStop() = SpeedTest.stop()
+
+        /** pick a video site (YouTube, Dailymotion, Vimeo, Internet Archive) and open it inside the app (a browser with download buttons); mode = the quality / format chosen on the Downloads page */
+        @JavascriptInterface
+        fun ytOpen(mode: String) {
+            runOnUiThread { ytb.choose(mode) }
+        }
 
         @JavascriptInterface
         fun updateEngine() {
