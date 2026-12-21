@@ -16,6 +16,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -43,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
-        web.setBackgroundColor(Color.BLACK)
+        applyTheme()
         val root = FrameLayout(this)
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
@@ -76,6 +77,19 @@ class MainActivity : AppCompatActivity() {
         addOnNewIntentListener { i -> handleIntent(i) }
         askPermissions()
         handleIntent(intent)
+    }
+
+    /** dark / light: the colors behind the page and the system bars follow the app's look */
+    private fun applyTheme() {
+        val light = Store.theme == "light"
+        val c = if (light) Color.parseColor("#EFEFF3") else Color.parseColor("#050505")
+        web.setBackgroundColor(c)
+        window.decorView.setBackgroundColor(c)
+        window.statusBarColor = c
+        window.navigationBarColor = c
+        val ctl = WindowInsetsControllerCompat(window, window.decorView)
+        ctl.isAppearanceLightStatusBars = light
+        ctl.isAppearanceLightNavigationBars = light
     }
 
     override fun onDestroy() {
@@ -159,6 +173,8 @@ class MainActivity : AppCompatActivity() {
                     val h = u.getQueryParameter("h") ?: ""
                     val k = u.getQueryParameter("t") ?: ""
                     if (h.isNotEmpty() && k.isNotEmpty()) lan = "http://" + h + "/?t=" + k
+                    val wm = Wol.clean(u.getQueryParameter("m") ?: "")   // the PC's MAC address, to turn it on later
+                    if (wm.isNotEmpty()) Store.wolMac = wm
                 } catch (e: Exception) {
                     // no Wi-Fi part in the code
                 }
@@ -206,7 +222,7 @@ class MainActivity : AppCompatActivity() {
             o.put("pc", JSONObject().put("linked", Store.linked).put("name", Relay.pcName).put("online", Relay.pcOnline).put("waiting", Relay.waiting).put("err", Relay.err))
             o.put("remote", Relay.snapshot())
             o.put("lan", Lan.json())
-            o.put("settings", JSONObject().put("threads", Store.threads).put("limit", Store.limit).put("jobs", Store.jobs).put("lang", Store.lang).put("accent", Store.accent))
+            o.put("settings", JSONObject().put("threads", Store.threads).put("limit", Store.limit).put("jobs", Store.jobs).put("lang", Store.lang).put("accent", Store.accent).put("theme", Store.theme).put("wolmac", Wol.pretty(Store.wolMac)).put("wolhost", Store.wolHost).put("wolport", Store.wolPort))
             val t = JSONArray()
             while (true) {
                 val x = Toasts.q.poll() ?: break
@@ -263,6 +279,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** turn on the PC: sends the Wake-on-LAN signal (at home and, when a home address is set, from outside) */
+        @JavascriptInterface
+        fun wake() {
+            Thread { Toasts.push(Wol.wake()) }.start()
+        }
+
         @JavascriptInterface
         fun unlink() {
             Relay.unlink()
@@ -297,7 +319,25 @@ class MainActivity : AppCompatActivity() {
                 if (o.has("limit")) Store.limit = o.getInt("limit")
                 if (o.has("jobs")) Store.jobs = o.getInt("jobs")
                 if (o.has("lang")) Store.lang = o.getString("lang")
+                if (o.has("wolmac")) {
+                    val raw = o.getString("wolmac").trim()
+                    if (raw.isEmpty()) Store.wolMac = ""
+                    else {
+                        val m = Wol.clean(raw)
+                        if (m.isEmpty()) Toasts.push("wakebadmac") else Store.wolMac = m
+                    }
+                }
+                if (o.has("wolhost")) {
+                    val (h, p) = Wol.splitHost(o.getString("wolhost"))
+                    Store.wolHost = h.take(100)
+                    if (p != null) Store.wolPort = p
+                }
+                if (o.has("wolport") && !(o.has("wolhost") && Wol.splitHost(o.getString("wolhost")).second != null)) Store.wolPort = o.getInt("wolport")
                 if (o.has("accent")) Store.accent = o.getString("accent")
+                if (o.has("theme")) {
+                    Store.theme = o.getString("theme")
+                    runOnUiThread { applyTheme() }
+                }
                 JobManager.pump()
             } catch (e: Exception) {
                 // ignore a malformed message
@@ -327,6 +367,17 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun ytOpen(mode: String) {
             runOnUiThread { ytb.choose(mode) }
+        }
+
+        /** open the site picked in the page's own list (index follows the order in YtBrowser) */
+        @JavascriptInterface
+        fun ytOpenSite(mode: String, index: Int) {
+            runOnUiThread { ytb.open(mode, index) }
+        }
+
+        @JavascriptInterface
+        fun ytSearch(mode: String, query: String) {
+            runOnUiThread { ytb.search(mode, query) }
         }
 
         @JavascriptInterface

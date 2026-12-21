@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 
 object Notifier {
@@ -30,13 +31,76 @@ object Notifier {
     fun open(c: Context): PendingIntent =
         PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    fun tr(en: String, ar: String, fr: String): String {
+        val l = Store.lang.ifEmpty { java.util.Locale.getDefault().language }
+        return when (l) { "ar" -> ar; "fr" -> fr; else -> en }
+    }
+
+    fun color(): Int = android.graphics.Color.parseColor(when (Store.accent) {
+        "blue" -> "#6aa8ff"
+        "green" -> "#5fd68a"
+        "orange" -> "#ffa35f"
+        "pink" -> "#ff7ab8"
+        "red" -> "#ff6b6b"
+        else -> "#a099ff"
+    })
+
+    fun cardId(j: Job) = ("card" + j.id).hashCode()
+
+    private fun action(c: Context, what: String, id: String): PendingIntent {
+        val i = Intent(c, DownloadService::class.java).setAction(what).putExtra("job", id)
+        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val code = (what + id).hashCode()
+        return if (Build.VERSION.SDK_INT >= 26) PendingIntent.getForegroundService(c, code, i, f) else PendingIntent.getService(c, code, i, f)
+    }
+
+    /** the card of one download: name, progress bar, speed, time left, and two buttons */
+    fun card(c: Context, j: Job): Notification {
+        val paused = j.state == "paused"
+        val pct = j.pct.toInt().coerceIn(0, 100)
+        val info = ArrayList<String>()
+        info.add("$pct%")
+        if (paused) info.add(tr("Paused", "متوقف مؤقتاً", "En pause"))
+        else {
+            info.add(String.format(java.util.Locale.US, "%.1f MB/s", j.speed / 1048576.0))
+            if (j.eta >= 0) info.add(String.format(java.util.Locale.US, "%d:%02d", j.eta / 60, j.eta % 60))
+        }
+        val b = NotificationCompat.Builder(c, CH_RUN)
+            .setSmallIcon(if (paused) android.R.drawable.ic_media_pause else android.R.drawable.stat_sys_download)
+            .setColor(color())
+            .setContentTitle(j.name)
+            .setContentText(info.joinToString("  ·  "))
+            .setProgress(100, pct, !paused && pct == 0)
+            .setOngoing(!paused)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(open(c))
+            .addAction(0, if (paused) tr("Resume", "استئناف", "Reprendre") else tr("Pause", "إيقاف مؤقت", "Pause"), action(c, if (paused) "resume" else "pause", j.id))
+            .addAction(0, tr("Cancel", "إلغاء", "Annuler"), action(c, "cancel", j.id))
+        val pic = j.thumb
+        if (pic != null) {
+            fun view(layout: Int): RemoteViews {
+                val v = RemoteViews(c.packageName, layout)
+                v.setImageViewBitmap(R.id.nc_bg, pic)
+                v.setTextViewText(R.id.nc_title, j.name)
+                v.setTextViewText(R.id.nc_info, info.joinToString("  ·  "))
+                v.setProgressBar(R.id.nc_bar, 100, pct, false)
+                return v
+            }
+            b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomContentView(view(R.layout.notif_card_small))
+                .setCustomBigContentView(view(R.layout.notif_card))
+        }
+        return b.build()
+    }
+
     fun done(j: Job) {
         try {
             val c = JobManager.app
             channels(c)
             val n = NotificationCompat.Builder(c, CH_DONE)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("Download finished")
+                .setColor(color())
+                .setContentTitle(tr("Download finished", "اكتمل التنزيل", "Téléchargement terminé"))
                 .setContentText(j.name)
                 .setContentIntent(open(c))
                 .setAutoCancel(true)
@@ -53,32 +117,62 @@ class DownloadService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var lock: PowerManager.WakeLock? = null
 
+    private val shown = HashSet<Int>()
+    private val pausedShown = HashSet<Int>()
+
     private val tick = object : Runnable {
         override fun run() {
-            val active = JobManager.activeCount()
-            if (active == 0 && JobManager.waitingCount() == 0) {
+            val main = sync()
+            if (JobManager.activeCount() == 0 && JobManager.waitingCount() == 0) {
                 stopForeground(true)
                 stopSelf()
                 return
             }
-            val nm = getSystemService(NotificationManager::class.java)
-            nm.notify(ID, build(active))
+            getSystemService(NotificationManager::class.java).notify(ID, main)
             handler.postDelayed(this, 1000)
         }
     }
 
-    private fun build(active: Int): Notification {
-        var speed = 0L
-        for (j in JobManager.list()) if (j.active) speed += j.speed
-        val text = if (active > 0) active.toString() + " running  ·  " + String.format("%.1f", speed / 1048576.0) + " MB/s" else "Waiting..."
+    /** updates the other cards and returns the one of the foreground notification (the first running download) */
+    private fun sync(): Notification {
+        val nm = getSystemService(NotificationManager::class.java)
+        val jobs = JobManager.list()
+        val running = jobs.filter { it.active && it.state == "run" }
+        val extra = HashSet<Int>()
+        for (j in running.drop(1)) {
+            nm.notify(Notifier.cardId(j), Notifier.card(this, j))
+            extra.add(Notifier.cardId(j))
+        }
+        for (j in jobs) {
+            val id = Notifier.cardId(j)
+            if (j.state == "paused") {
+                if (pausedShown.add(id)) nm.notify(id, Notifier.card(this, j))
+            } else {
+                pausedShown.remove(id)
+                if (id !in extra) nm.cancel(id)
+            }
+        }
+        // cards of downloads that were removed from the list
+        val alive = jobs.map { Notifier.cardId(it) }.toSet()
+        for (id in shown) if (id !in alive) nm.cancel(id)
+        shown.clear()
+        shown.addAll(alive)
+        val first = running.firstOrNull()
+        if (first != null) return Notifier.card(this, first)
         return NotificationCompat.Builder(this, Notifier.CH_RUN)
             .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setColor(Notifier.color())
             .setContentTitle("SPEEDING")
-            .setContentText(text)
+            .setContentText(Notifier.tr("Waiting...", "في الانتظار...", "En attente..."))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(Notifier.open(this))
             .build()
+    }
+
+    private fun foreground() {
+        val n = sync()
+        if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -86,8 +180,7 @@ class DownloadService : Service() {
     override fun onCreate() {
         super.onCreate()
         Notifier.channels(this)
-        val n = build(JobManager.activeCount())
-        if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n)
+        foreground()
         try {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "speeding:downloads")
@@ -98,7 +191,23 @@ class DownloadService : Service() {
         handler.postDelayed(tick, 1000)
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        foreground()
+        val id = intent?.getStringExtra("job")
+        if (id != null) {
+            val nm = getSystemService(NotificationManager::class.java)
+            val card = ("card" + id).hashCode()
+            when (intent?.action) {
+                "pause" -> JobManager.pause(id)
+                "resume" -> { pausedShown.remove(card); nm.cancel(card); JobManager.resume(id) }
+                "cancel" -> { JobManager.remove(id); pausedShown.remove(card); nm.cancel(card) }
+            }
+            if (JobManager.find(id) == null) nm.cancel(card)
+            handler.removeCallbacks(tick)
+            handler.post(tick)
+        }
+        return START_NOT_STICKY
+    }
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)

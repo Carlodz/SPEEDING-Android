@@ -32,6 +32,9 @@ class Job(val id: String, val url: String, val mode: String) {
     @Volatile var msg = ""
     @Volatile var out = ""
     @Volatile var saved = ""
+    /** the video picture, used as the background of its notification card */
+    @Volatile var thumb: android.graphics.Bitmap? = null
+    @Volatile var thumbUrl = ""
     @Volatile var removed = false
     // video and audio come as two streams: the second one starts from zero again
     @Volatile var base = 0L
@@ -162,6 +165,7 @@ object JobManager {
             "P|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress.fragment_index)s|%(progress.fragment_count)s"
         )
         r.addOption("--print", "before_dl:T|%(title)s")
+        r.addOption("--print", "before_dl:I|%(thumbnail)s")
         r.addOption("--print", "after_move:F|%(filepath)s")
         r.addOption("--no-quiet")
         r.addOption("--progress")
@@ -208,6 +212,28 @@ object JobManager {
         return line.substringAfter("ERROR:").trim().take(220)
     }
 
+    private fun loadThumb(j: Job, url: String) {
+        if (!url.startsWith("http")) return
+        j.thumbUrl = url
+        pool.execute {
+            try {
+                val c = java.net.URL(url).openConnection()
+                c.connectTimeout = 10000
+                c.readTimeout = 10000
+                val bytes = c.getInputStream().use { it.readBytes() }
+                val o = android.graphics.BitmapFactory.Options()
+                o.inJustDecodeBounds = true
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+                o.inSampleSize = 1
+                while (o.outWidth / o.inSampleSize > 640) o.inSampleSize *= 2
+                o.inJustDecodeBounds = false
+                j.thumb = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+            } catch (e: Throwable) {
+                // no picture: the card stays plain
+            }
+        }
+    }
+
     private fun onLine(j: Job, line: String) {
         if (j.state != "run") return
         when {
@@ -216,6 +242,7 @@ object JobManager {
                 val t = line.substring(2).trim()
                 if (t.isNotEmpty() && t != "NA") j.name = t
             }
+            line.startsWith("I|") -> loadThumb(j, line.substring(2).trim())
             line.startsWith("F|") -> j.out = line.substring(2).trim()
             line.startsWith("[Merger]") || line.startsWith("[ExtractAudio]") || line.startsWith("[VideoConvertor]") || line.startsWith("[Fixup") -> {
                 j.msg = "processing"
@@ -304,6 +331,7 @@ object JobManager {
         o.put("size", j.size)
         o.put("speed", j.speed)
         o.put("eta", j.eta)
+        o.put("thumb", j.thumbUrl)
         o.put("msg", j.msg)
         o.put("saved", j.saved.isNotEmpty())
         return o

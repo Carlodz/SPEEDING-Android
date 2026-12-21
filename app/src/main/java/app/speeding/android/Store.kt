@@ -40,6 +40,11 @@ object Store {
         get() = sp.getString("lang", "") ?: ""
         set(v) = sp.edit().putString("lang", v).apply()
 
+    /** look of the app: dark | light */
+    var theme: String
+        get() = (sp.getString("theme", "dark") ?: "dark").let { if (it == "light") it else "dark" }
+        set(v) = sp.edit().putString("theme", v).apply()
+
     /** accent color of the app: violet | blue | green | orange | pink | red */
     var accent: String
         get() = (sp.getString("accent", "violet") ?: "violet").let { if (it in listOf("violet", "blue", "green", "orange", "pink", "red")) it else "violet" }
@@ -81,6 +86,17 @@ object Store {
     fun clearLan() {
         sp.edit().remove("lanbase").remove("lankey").remove("lanhost").apply()
     }
+
+    // ---- turn on the PC (Wake-on-LAN) ----
+    var wolMac: String
+        get() = sp.getString("wolmac", "") ?: ""
+        set(v) = sp.edit().putString("wolmac", v).apply()
+    var wolHost: String
+        get() = sp.getString("wolhost", "") ?: ""
+        set(v) = sp.edit().putString("wolhost", v).apply()
+    var wolPort: Int
+        get() = sp.getInt("wolport", 9)
+        set(v) = sp.edit().putInt("wolport", v.coerceIn(1, 65535)).apply()
 
     val linked: Boolean get() = pcId.isNotEmpty() && pcKey.isNotEmpty()
 
