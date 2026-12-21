@@ -167,9 +167,9 @@ html[data-theme=light] .hero .seg button.on,html[data-theme=light] .hero .chips 
 .mini i{height:14px;border-radius:6px;background:var(--m)}.mini i:first-child{height:30px;background:var(--ac)}.mini i:last-child{width:60%}
 #sheet .sw{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:6px}#sheet .sw button{width:38px;height:38px}
 #sheet .sw button.on{border-color:var(--card);outline:2px solid var(--tx)}
-#lng button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 16px;font-size:14.5px;text-align:start}
-#lng button::after{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--track)}
-#lng button.on::after{border:6px solid var(--ac)}
+#lng button,.pick button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 16px;font-size:14.5px;text-align:start}
+#lng button::after,.pick button::after{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--track)}
+#lng button.on::after,.pick button.on::after{border:6px solid var(--ac)}
 .shd{display:flex;justify-content:space-between;align-items:center;width:100%}
 .shd b{font-size:13px;color:var(--ac2);background:rgba(var(--rgb),.16);padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
 #sheet input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:28px;margin:0;--dir:to right}
@@ -214,7 +214,24 @@ html[dir=rtl] .r .go,html[dir=rtl] .tbar svg{transform:scaleX(-1)}
 .item.pic .nm,.item.pic .meta,html[data-theme=light] .item.pic .meta{color:#fff;text-shadow:0 1px 4px #000}
 .item.pic .rb,html[data-theme=light] .item.pic .rb{background:rgba(0,0,0,.55);color:#fff}
 .item.pic.done .pf{opacity:0}
+#opts[hidden],#p4 .r[hidden]{display:none}
+#opts,#optw,#mag{display:contents}
+#optw[hidden],#mag[hidden]{display:none}
+#p4 .grp{padding:6px;border:1px solid var(--line);box-shadow:0 3px 0 var(--line)}#p4 .grp>*+*{border:0}
+#p4 .lk{background:none}
+#p4 .lk .ic{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px}
+#p4 .lk .ic svg{width:24px;height:24px}
+#intro{position:fixed;inset:0;z-index:100;background:#0d0e10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+#intro img{width:min(100%,50vh);aspect-ratio:2/3;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;animation:inimg .9s ease-out both}
+#intro b{font:400 34px 'Righteous',sans-serif;color:#fff;letter-spacing:2px;animation:intxt .6s .5s both}
+#intro b i{font-style:normal;color:var(--ac)}
+@keyframes inimg{from{opacity:0;transform:scale(1.06)}}
+@keyframes intxt{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#intro img,#intro b{animation:none}}
 </style></head><body>
+<div id="intro" dir="ltr"><img src="intro.jpg" alt=""><b>SPEED<i>ING</i></b></div>
+<script>(()=>{const i=document.getElementById('intro');const end=()=>{i.classList.add('out');setTimeout(()=>i.remove(),600)};i.onclick=end;setTimeout(end,2600)})()</script>
 <div class="app">
 <header><img src="logo.png" alt=""><div class="wm">SPEED<i>ING</i><small>By Carlodz</small></div><span class="sp"></span><div class="pill"><i class="dt" id="engdot"></i><span id="engtxt"></span></div></header>
 <main>
@@ -250,24 +267,30 @@ html[dir=rtl] .r .go,html[dir=rtl] .tbar svg{transform:scaleX(-1)}
  </div>
 </section>
 <section class="pg" id="p4">
- <h2 data-i="tabsearch"></h2>
- <div class="card">
-  <div class="lk"><input id="q" type="search" enterkeyhint="search" data-ph="qhint"></div>
-  <button class="big a" id="qgo"><span data-i="tabsearch"></span></button>
- </div>
  <div class="banner" id="eng" hidden></div>
- <div class="stack"><div class="card hero">
-  <div class="lk"><span class="ic"><svg viewBox="0 0 24 24"><path d="M11.80 14.52A4.4 4.4 0 1 1 11.80 9.48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" /><path d="M12.20 9.48A4.4 4.4 0 1 1 12.20 14.52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" /></svg></span>
+ <h2 data-i="hlink"></h2>
+ <div class="grp"><div class="lk"><span class="ic"><svg viewBox="0 0 24 24"><path d="M11.80 14.52A4.4 4.4 0 1 1 11.80 9.48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" /><path d="M12.20 9.48A4.4 4.4 0 1 1 12.20 14.52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" /></svg></span>
    <input id="u" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph="placeholder">
-   <button class="ic" id="paste" aria-label="Paste"><svg viewBox="0 0 24 24"><rect x="5.2" y="5" width="13.6" height="16.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-20.19"/><path d="M8.4 2.6h7.2v3.8H8.4z" fill="currentColor" stroke="none" fill-rule="nonzero"/><path d="M8.8 12.6h6.4v2.2H8.8zM8.8 16.6h4.2v2.2H8.8z" fill="currentColor" stroke="none" fill-rule="nonzero"/></svg></button><button class="ic" id="ytb" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M3.53 10.51A8.6 8.6 0 0 1 9.34 3.82M10.80 3.48A8.6 8.6 0 0 1 18.78 6.71" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" /><path d="M20.41 13.79A8.6 8.6 0 0 1 3.53 13.49" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" opacity=".45"/><path d="M10 8.4L16.2 12L10 15.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button></div>
-  <div class="seg" id="typ"><button class="on" data-v="video" data-i="video"></button><button data-v="audio" data-i="audio"></button></div>
-  <div id="qbox"><div class="lbl" data-i="quality"></div><div class="chips" id="qc"></div></div>
-  <div class="lbl" data-i="format"></div><div class="chips" id="fc"></div>
-  <div class="two">
-   <button class="big a" id="bd"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="3" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-16.21"/><path d="M10.9 7.8L13.1 7.8L13.1 11.4L15.3 11.4L12 15.2L8.7 11.4L10.9 11.4Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg><span data-i="dlhere"></span></button>
-   <button class="big b" id="bs"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.6" width="17.6" height="11.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-28.23"/><path d="M10.8 16.9h2.4v2.3h-2.4zM7.6 19.2h8.8v2.3H7.6z" fill="currentColor" stroke="none" fill-rule="nonzero"/><path d="M12 6.2L15.2 9.6L13.1 9.6L13.1 12.4L10.9 12.4L10.9 9.6L8.8 9.6Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg><span data-i="sendpc"></span></button>
+   <button class="ic" id="paste" aria-label="Paste"><svg viewBox="0 0 24 24"><rect x="5.2" y="5" width="13.6" height="16.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-20.19"/><path d="M8.4 2.6h7.2v3.8H8.4z" fill="currentColor" stroke="none" fill-rule="nonzero"/><path d="M8.8 12.6h6.4v2.2H8.8zM8.8 16.6h4.2v2.2H8.8z" fill="currentColor" stroke="none" fill-rule="nonzero"/></svg></button></div></div>
+ <div id="opts" hidden>
+  <div id="mag" hidden>
+   <h2>Magnet</h2>
+   <div class="grp"><div class="r"><svg viewBox="0 0 24 24"><path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0zM5 8h4M15 8h4"/></svg><span id="magn" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div></div>
+   <p class="small" data-i="t_magnet" style="margin:10px 6px 0"></p>
   </div>
- </div></div>
+  <div id="optw">
+  <h2 data-i="hopts"></h2>
+  <div class="grp">
+   <button class="r" id="rtype" data-sh="ltype"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span data-i="hkind"></span><small id="v_type"></small><svg class="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+   <button class="r" id="qbox" data-sh="lq"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h6"/></svg><span data-i="quality"></span><small id="v_q"></small><svg class="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+   <button class="r" data-sh="lf"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span data-i="format"></span><small id="v_f"></small><svg class="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  </div>
+  <h2 data-i="tabdl"></h2>
+  <div class="grp"><button class="r" id="bd"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="3" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-16.21"/><path d="M10.9 7.8L13.1 7.8L13.1 11.4L15.3 11.4L12 15.2L8.7 11.4L10.9 11.4Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg><span data-i="dlhere"></span><svg class="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="r" id="bs"><svg viewBox="0 0 24 24"><rect x="3.2" y="3.6" width="17.6" height="11.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.6" pathLength="100" stroke-dasharray="45.00 5 45.00 5" stroke-dashoffset="-28.23"/><path d="M10.8 16.9h2.4v2.3h-2.4zM7.6 19.2h8.8v2.3H7.6z" fill="currentColor" stroke="none" fill-rule="nonzero"/><path d="M12 6.2L15.2 9.6L13.1 9.6L13.1 12.4L10.9 12.4L10.9 9.6L8.8 9.6Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg><span data-i="sendpc"></span><svg class="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ </div>
+ <h2>YouTube</h2>
+ <div class="grp"><div class="lk"><button class="ic" id="ytb" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4.5" fill="#f00" stroke="none"/><path d="M10 9l5.5 3-5.5 3z" fill="#fff" stroke="none"/></svg></button><input id="q" type="search" enterkeyhint="search" data-ph="qhint"><button class="ic" id="qgo" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div></div>
 </section>
 <!-- ============ settings ============ -->
 <section class="pg" id="p2">
@@ -314,6 +337,9 @@ html[dir=rtl] .r .go,html[dir=rtl] .tbar svg{transform:scaleX(-1)}
 </main>
 <div id="sheet" hidden><div class="box">
   <div data-pan="sites"><h3 data-i="picksite"></h3><div id="sites"></div></div>
+  <div data-pan="ltype"><h3 data-i="hkind"></h3><div class="grp pick" id="typ"><button data-v="video" data-i="video"></button><button data-v="audio" data-i="audio"></button></div></div>
+  <div data-pan="lq"><h3 data-i="quality"></h3><div class="grp pick" id="qc"></div></div>
+  <div data-pan="lf"><h3 data-i="format"></h3><div class="grp pick" id="fc"></div></div>
   <div data-pan="theme"><h3 data-i="theme"></h3><div class="tiles" id="thm"><button data-v="dark"><span class="mini dark"><i></i><i></i><i></i></span><span data-i="thdark"></span></button><button data-v="light"><span class="mini light"><i></i><i></i><i></i></span><span data-i="thlight"></span></button></div></div>
   <div data-pan="accent"><h3 data-i="accent"></h3><div class="sw" id="sw"></div></div>
   <div data-pan="language"><h3 data-i="language"></h3><div class="grp" id="lng"><button data-v="ar">العربية</button><button data-v="en">English</button><button data-v="fr">Français</button></div></div>
@@ -340,7 +366,7 @@ html[dir=rtl] .r .go,html[dir=rtl] .tbar svg{transform:scaleX(-1)}
 const $=id=>document.getElementById(id);
 const L={
 en:{theme:'Theme',thdark:'Dark',thlight:'Light',accent:'Accent color',lantitle:'Files over Wi-Fi',lanhint:'Send files between the phone and the PC on the same Wi-Fi. Scan the same code as the PC link (SPEEDING > Phone on the PC).',lansend:'Send files to PC',lanfrompc:'Files from the PC',lannofiles:'Nothing shared yet. On the PC, drop files in the File transfer card.',lantr:'Transfers',lanlost:'PC not reachable',t_lanlinked:'Linked. File transfer is ready',t_lanfail:'Could not reach the PC. Same Wi-Fi? Windows firewall?',t_lansent:'Sending to the PC...',t_lanfirst:'Scan the PC File transfer code first (PC tab)',tabspeed:'Speed',st_start:'Start test',st_cancel:'Cancel test',st_ready:'Ready to test',st_ping:'Checking latency..',st_down:'Checking download speed..',st_up:'Checking upload speed..',st_done:'Test complete',st_err:'Test failed. Check your connection.',st_stopped:'Test cancelled',down:'Download',up:'Upload',latency:'Latency ms',jitter:'Jitter ms',loss:'Packet loss %',stserver:'Server: Cloudflare, closest location',placeholder:'Paste a video or file link',video:'Video',audio:'Audio',quality:'Quality',format:'Format',best:'Best',dlhere:'Download on phone',sendpc:'Send to PC',downloads:'Downloads',empty:'Nothing yet. Paste a link above.',
- tabdl:'Downloads',tabpc:'PC',tabset:'Settings',prefs:'Preferences',tabsearch:'Search',qhint:'Search YouTube',picksite:'Choose a site',eng_prep:'Preparing the video engine (first start only, a few seconds)...',eng_fail:'The video engine could not start: ',eng_ok:'Ready',eng_wait:'Starting...',
+ hlink:'Link',hopts:'Options',hkind:'Type',tabdl:'Downloads',tabpc:'PC',tabset:'Settings',prefs:'Preferences',tabsearch:'Search',qhint:'Search YouTube',picksite:'Choose a site',eng_prep:'Preparing the video engine (first start only, a few seconds)...',eng_fail:'The video engine could not start: ',eng_ok:'Ready',eng_wait:'Starting...',
  waiting:'Waiting...',processing:'Processing...',saving:'Saving to Downloads...',extracting:'Extracting',paused:'Paused',failed:'Failed',done:'Done',sentwait:'Sent to the PC · waiting for it',pcoff:'PC is offline · starts when it is on',
  pctitle:'Link to your PC',pc1:'On the PC open SPEEDING and go to the Phone page. One code links everything (links and files).',pc2:'Press "Scan QR code" below and point the camera at the code.',pc3:'Then paste a link here and press "Send to PC". The PC downloads it and you follow the progress here.',scan:'Scan QR code',
  linked:'Linked to a PC',pcon:'PC online',pcoffl:'PC offline',pchelp:'Links you send are downloaded by the PC. If the PC is off, they start as soon as it is on.',scanagain:'Scan again',unlink:'Unlink',
@@ -348,7 +374,7 @@ en:{theme:'Theme',thdark:'Dark',thlight:'Light',accent:'Accent color',lantitle:'
  t_sent:'Sent to the PC',t_linked:'Linked to the PC',t_badqr:'This is not a SPEEDING code',t_network:'No connection to the SPEEDING website',t_server:'The SPEEDING website did not answer. Try again in a minute.',t_notlinked:'Link a PC first (PC tab)',t_unlinked:'The PC code changed. Scan the new code.',t_badlink:'This is not a valid link',t_dup:'Already downloading, or not a valid link',t_magnet:'Magnet links can only be sent to the PC',t_updated:'Video engine updated',t_uptodate:'Video engine is up to date',t_updatefail:'Could not update the video engine',t_noopen:'No app can open this file. Look in Downloads/Speeding.',t_nolink:'Paste a link first',t_pcfirst:'Link a PC first: open the PC tab',
  err_unlinked:'The PC code changed. Scan the new code from the PC.',err_network:'No connection to the SPEEDING website',err_server:'The SPEEDING website did not answer'},
 ar:{theme:'المظهر',thdark:'داكن',thlight:'فاتح',accent:'لون التطبيق',lantitle:'الملفات عبر الواي فاي',lanhint:'أرسل الملفات بين الهاتف والحاسوب على نفس الواي فاي. امسح نفس رمز ربط الحاسوب (SPEEDING > الهاتف على الحاسوب).',lansend:'إرسال ملفات إلى الحاسوب',lanfrompc:'ملفات من الحاسوب',lannofiles:'لا شيء مشارك بعد. على الحاسوب أفلت الملفات في بطاقة نقل الملفات.',lantr:'التحويلات',lanlost:'تعذّر الوصول إلى الحاسوب',t_lanlinked:'تم الربط. نقل الملفات جاهز',t_lanfail:'تعذّر الوصول إلى الحاسوب. نفس الواي فاي؟ جدار حماية Windows؟',t_lansent:'جارٍ الإرسال إلى الحاسوب...',t_lanfirst:'امسح رمز نقل الملفات من الحاسوب أولاً (تبويب الحاسوب)',tabspeed:'السرعة',st_start:'ابدأ الاختبار',st_cancel:'إلغاء الاختبار',st_ready:'جاهز للاختبار',st_ping:'جارٍ فحص زمن الاستجابة..',st_down:'جارٍ فحص سرعة التحميل..',st_up:'جارٍ فحص سرعة الرفع..',st_done:'اكتمل الاختبار',st_err:'فشل الاختبار. تحقق من الاتصال.',st_stopped:'أُلغي الاختبار',down:'التحميل',up:'الرفع',latency:'الاستجابة ms',jitter:'التذبذب ms',loss:'فقد الحزم %',stserver:'الخادم: Cloudflare، أقرب موقع',placeholder:'ألصق رابط فيديو أو ملف',video:'فيديو',audio:'صوت',quality:'الجودة',format:'الصيغة',best:'الأفضل',dlhere:'تحميل على الهاتف',sendpc:'إرسال إلى الحاسوب',downloads:'التحميلات',empty:'لا شيء بعد. ألصق رابطاً بالأعلى.',
- tabdl:'التحميلات',tabpc:'الحاسوب',tabset:'الإعدادات',prefs:'التفضيلات',tabsearch:'بحث',qhint:'ابحث في YouTube',picksite:'اختر موقعاً',eng_prep:'جارٍ تجهيز محرك الفيديو (أول تشغيل فقط، بضع ثوانٍ)...',eng_fail:'تعذّر تشغيل محرك الفيديو: ',eng_ok:'جاهز',eng_wait:'جارٍ التشغيل...',
+ tabdl:'التحميلات',hlink:'الرابط',hopts:'الخيارات',hkind:'النوع',tabpc:'الحاسوب',tabset:'الإعدادات',prefs:'التفضيلات',tabsearch:'بحث',qhint:'ابحث في YouTube',picksite:'اختر موقعاً',eng_prep:'جارٍ تجهيز محرك الفيديو (أول تشغيل فقط، بضع ثوانٍ)...',eng_fail:'تعذّر تشغيل محرك الفيديو: ',eng_ok:'جاهز',eng_wait:'جارٍ التشغيل...',
  waiting:'في الانتظار...',processing:'جارٍ المعالجة...',saving:'جارٍ الحفظ في التنزيلات...',extracting:'جارٍ الاستخراج',paused:'متوقف',failed:'فشل',done:'تم',sentwait:'أُرسل إلى الحاسوب · في انتظاره',pcoff:'الحاسوب غير متصل · سيبدأ عند تشغيله',
  pctitle:'اربط حاسوبك',pc1:'على الحاسوب افتح SPEEDING وادخل إلى صفحة «الهاتف». رمز واحد يربط كل شيء (الروابط والملفات).',pc2:'اضغط «مسح رمز QR» بالأسفل ووجّه الكاميرا نحو الرمز.',pc3:'بعدها ألصق رابطاً هنا واضغط «إرسال إلى الحاسوب». الحاسوب يحمّله وتتابع النسبة هنا.',scan:'مسح رمز QR',
  linked:'مربوط بحاسوب',pcon:'الحاسوب متصل',pcoffl:'الحاسوب غير متصل',pchelp:'الروابط التي ترسلها يحمّلها الحاسوب. إذا كان مطفأً تبدأ بمجرد تشغيله.',scanagain:'مسح من جديد',unlink:'فصل',
@@ -356,7 +382,7 @@ ar:{theme:'المظهر',thdark:'داكن',thlight:'فاتح',accent:'لون ا�
  t_sent:'أُرسل إلى الحاسوب',t_linked:'تم الربط بالحاسوب',t_badqr:'هذا ليس رمز SPEEDING',t_network:'لا يوجد اتصال بموقع SPEEDING',t_server:'موقع SPEEDING لم يستجب. حاول بعد دقيقة.',t_notlinked:'اربط حاسوباً أولاً (تبويب الحاسوب)',t_unlinked:'تغيّر رمز الحاسوب. امسح الرمز الجديد.',t_badlink:'هذا ليس رابطاً صالحاً',t_dup:'قيد التحميل بالفعل، أو الرابط غير صالح',t_magnet:'روابط الماغنت تُرسل إلى الحاسوب فقط',t_updated:'تم تحديث محرك الفيديو',t_uptodate:'محرك الفيديو محدّث',t_updatefail:'تعذّر تحديث محرك الفيديو',t_noopen:'لا يوجد تطبيق يفتح هذا الملف. انظر في Downloads/Speeding.',t_nolink:'ألصق رابطاً أولاً',t_pcfirst:'اربط حاسوباً أولاً: افتح تبويب الحاسوب',
  err_unlinked:'تغيّر رمز الحاسوب. امسح الرمز الجديد من الحاسوب.',err_network:'لا يوجد اتصال بموقع SPEEDING',err_server:'موقع SPEEDING لم يستجب'},
 fr:{theme:'Thème',thdark:'Sombre',thlight:'Clair',accent:'Couleur d’accent',lantitle:'Fichiers via Wi-Fi',lanhint:'Échangez des fichiers entre le téléphone et le PC sur le même Wi-Fi. Scannez le même code que pour lier le PC (SPEEDING > Téléphone sur le PC).',lansend:'Envoyer des fichiers au PC',lanfrompc:'Fichiers du PC',lannofiles:'Rien de partagé. Sur le PC, déposez des fichiers dans la carte Transfert de fichiers.',lantr:'Transferts',lanlost:'PC injoignable',t_lanlinked:'Lié. Le transfert de fichiers est prêt',t_lanfail:'PC injoignable. Même Wi-Fi ? Pare-feu Windows ?',t_lansent:'Envoi au PC...',t_lanfirst:'Scannez d’abord le code Transfert de fichiers du PC (onglet PC)',tabspeed:'Vitesse',st_start:'Lancer le test',st_cancel:'Annuler le test',st_ready:'Prêt à tester',st_ping:'Mesure de la latence..',st_down:'Mesure du débit descendant..',st_up:'Mesure du débit montant..',st_done:'Test terminé',st_err:'Échec du test. Vérifiez la connexion.',st_stopped:'Test annulé',down:'Descendant',up:'Montant',latency:'Latence ms',jitter:'Gigue ms',loss:'Perte de paquets %',stserver:'Serveur : Cloudflare, lieu le plus proche',placeholder:'Collez un lien de vidéo ou de fichier',video:'Vidéo',audio:'Audio',quality:'Qualité',format:'Format',best:'Meilleure',dlhere:'Télécharger sur le téléphone',sendpc:'Envoyer au PC',downloads:'Téléchargements',empty:'Rien pour l’instant. Collez un lien ci-dessus.',
- tabdl:'Téléch.',tabpc:'PC',tabset:'Réglages',prefs:'Préférences',tabsearch:'Recherche',qhint:'Rechercher sur YouTube',picksite:'Choisir un site',eng_prep:'Préparation du moteur vidéo (premier lancement, quelques secondes)...',eng_fail:'Le moteur vidéo n’a pas pu démarrer : ',eng_ok:'Prêt',eng_wait:'Démarrage...',
+ hlink:'Lien',hopts:'Options',hkind:'Type',tabdl:'Téléch.',tabpc:'PC',tabset:'Réglages',prefs:'Préférences',tabsearch:'Recherche',qhint:'Rechercher sur YouTube',picksite:'Choisir un site',eng_prep:'Préparation du moteur vidéo (premier lancement, quelques secondes)...',eng_fail:'Le moteur vidéo n’a pas pu démarrer : ',eng_ok:'Prêt',eng_wait:'Démarrage...',
  waiting:'En attente...',processing:'Traitement...',saving:'Enregistrement dans Téléchargements...',extracting:'Extraction',paused:'En pause',failed:'Échec',done:'Terminé',sentwait:'Envoyé au PC · en attente',pcoff:'PC hors ligne · démarre dès qu’il est allumé',
  pctitle:'Lier votre PC',pc1:'Sur le PC, ouvrez SPEEDING et allez sur la page Téléphone. Un seul code lie tout (liens et fichiers).',pc2:'Appuyez sur « Scanner le QR code » ci-dessous et visez le code avec la caméra.',pc3:'Collez ensuite un lien ici et appuyez sur « Envoyer au PC ». Le PC le télécharge et vous suivez la progression ici.',scan:'Scanner le QR code',
  linked:'Lié à un PC',pcon:'PC en ligne',pcoffl:'PC hors ligne',pchelp:'Les liens envoyés sont téléchargés par le PC. S’il est éteint, ils démarrent dès qu’il est allumé.',scanagain:'Scanner à nouveau',unlink:'Dissocier',
@@ -376,18 +402,25 @@ function applyLang(){
 const QS=[['auto','best'],['2160','4K'],['1440','1440p'],['1080','1080p'],['720','720p'],['480','480p'],['360','360p'],['240','240p'],['144','144p']];
 const VFS=['mp4','mkv','webm','mov','avi'],AFS=['mp3','m4a','opus','wav','flac','aac'];
 function chipRow(box,items,cur,set){box.textContent='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=v===cur?'on':'';b.onclick=()=>{set(v);chips()};box.append(b)})}
+const AUD=/\.(mp3|m4a|aac|flac|wav|ogg|opus)([?#]|$)|\/\/([\w-]+\.)*(soundcloud\.com|music\.youtube\.com|audiomack\.com|bandcamp\.com)\//i;
+let seen='';
+function detect(){const u=link();$('opts').hidden=!u;if(u===seen)return;seen=u;
+ const m=/^magnet:/i.test(u);$('mag').hidden=!m;$('optw').hidden=m;$('bd').hidden=m;
+ if(m){let n='';try{n=new URLSearchParams(u.slice(u.indexOf('?')+1)).get('dn')||''}catch(e){}$('magn').textContent=n||u}TYPE=AUD.test(u)?'audio':'video';$('rtype').hidden=TYPE==='audio';chips()}
 function chips(){
  const a=TYPE==='audio';$('qbox').hidden=a;
  chipRow($('qc'),QS.map(([v,l])=>[v,l==='best'?t('best'):l]),Q,v=>Q=v);
  chipRow($('fc'),(a?AFS:VFS).map(x=>[x,x.toUpperCase()]),a?AF:VF,v=>{if(a)AF=v;else VF=v});
  $('typ').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===TYPE));
+ $('v_type').textContent=t(TYPE);$('v_q').textContent=$('qc').querySelector('.on')?.textContent||'';$('v_f').textContent=(a?AF:VF).toUpperCase();
 }
 $('typ').onclick=e=>{const b=e.target.closest('button');if(!b)return;TYPE=b.dataset.v;chips()};
 const mode=()=>TYPE==='audio'?'audio.'+AF:(Q==='auto'?'auto':'q'+Q)+(VF==='mp4'?'':'.'+VF);
 const link=()=>{const m=$('u').value.trim().match(/https?:\/\/\S+|magnet:\?\S+/i);return m?m[0]:''};
-$('paste').onclick=()=>{try{const x=(Native.paste()||'').trim();if(x)$('u').value=x}catch(e){}};
-$('bd').onclick=()=>{const u=link();if(!u)return toast('nolink');if(/^magnet:/i.test(u))return toast('magnet');if(Native.add(u,mode())){$('u').value='';go(0)}else toast('dup')};
-$('bs').onclick=()=>{const u=link();if(!u)return toast('nolink');if(!S||!S.pc.linked){toast('pcfirst');go(1);return}Native.sendPc(u,mode());$('u').value=''};
+$('u').oninput=detect;
+$('paste').onclick=()=>{try{const x=(Native.paste()||'').trim();if(x){$('u').value=x;detect()}}catch(e){}};
+$('bd').onclick=()=>{const u=link();if(!u)return toast('nolink');if(/^magnet:/i.test(u))return toast('magnet');if(Native.add(u,mode())){$('u').value='';detect();go(0)}else toast('dup')};
+$('bs').onclick=()=>{const u=link();if(!u)return toast('nolink');if(!S||!S.pc.linked){toast('pcfirst');go(1);return}Native.sendPc(u,mode());$('u').value='';detect()};
 // ---- video sites browser (a menu of sites, then it opens inside the app; its bar downloads the open video) ----
 [['YouTube','#e53935']].forEach(([n,c],i)=>{
  const b=document.createElement('button');b.innerHTML='<i style="background:'+c+'">'+n[0]+'</i><span dir="ltr">'+n+'</span>';
@@ -535,6 +568,9 @@ function vals(){
 $('p2').addEventListener('click',e=>{const r=e.target.closest('.r');if(!r||!r.dataset.sh)return;$('sheet').querySelectorAll('[data-pan]').forEach(d=>d.hidden=d.dataset.pan!==r.dataset.sh);$('sheet').hidden=false});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true;vals()});
 $('sheet').addEventListener('input',vals);
+const openPan=n=>{$('sheet').querySelectorAll('[data-pan]').forEach(d=>d.hidden=d.dataset.pan!==n);$('sheet').hidden=false};
+$('p4').addEventListener('click',e=>{const r=e.target.closest('.r[data-sh]');if(r)openPan(r.dataset.sh)});
+$('sheet').addEventListener('click',e=>{if(e.target.closest('.pick button'))$('sheet').hidden=true},true);
 $('gopc').onclick=()=>go(1);
 const find=()=>{const q=$('q').value.trim();if(q){$('q').blur();Native.ytSearch(mode(),q)}};
 $('qgo').onclick=find;$('q').onkeydown=e=>{if(e.key==='Enter')find()};
@@ -566,7 +602,7 @@ function tick(){
  S=s;
  if(!tick.init){tick.init=1;const sys=(()=>{try{return Native.systemLang()}catch(e){return'en'}})();lang=L[s.settings.lang]?s.settings.lang:(L[sys]?sys:'en');applyLang()}
  s.toasts.forEach(toast);
- if(s.shared){$('u').value=s.shared;go(4)}
+ if(s.shared){$('u').value=s.shared;detect();go(4)}
  if(Date.now()-accLock>2000)applyAccent(s.settings.accent);if(Date.now()-thLock>2000)applyTheme(s.settings.theme);renderEng();render();renderPc();renderLan();renderSet();renderSpeed();
 }
 chips();applyLang();tick();setInterval(tick,900);

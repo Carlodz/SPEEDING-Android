@@ -7,6 +7,15 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -62,7 +71,7 @@ object Notifier {
         info.add("$pct%")
         if (paused) info.add(tr("Paused", "متوقف مؤقتاً", "En pause"))
         else {
-            info.add(String.format(java.util.Locale.US, "%.1f MB/s", j.speed / 1048576.0))
+            info.add("\u2066" + String.format(java.util.Locale.US, "%.1f MB/s", j.speed / 1048576.0) + "\u2069")
             if (j.eta >= 0) info.add(String.format(java.util.Locale.US, "%d:%02d", j.eta / 60, j.eta % 60))
         }
         val b = NotificationCompat.Builder(c, CH_RUN)
@@ -74,23 +83,42 @@ object Notifier {
             .setOngoing(!paused)
             .setOnlyAlertOnce(true)
             .setContentIntent(open(c))
-            .addAction(0, if (paused) tr("Resume", "استئناف", "Reprendre") else tr("Pause", "إيقاف مؤقت", "Pause"), action(c, if (paused) "resume" else "pause", j.id))
-            .addAction(0, tr("Cancel", "إلغاء", "Annuler"), action(c, "cancel", j.id))
-        val pic = j.thumb
-        if (pic != null) {
-            fun view(layout: Int): RemoteViews {
-                val v = RemoteViews(c.packageName, layout)
-                v.setImageViewBitmap(R.id.nc_bg, pic)
-                v.setTextViewText(R.id.nc_title, j.name)
-                v.setTextViewText(R.id.nc_info, info.joinToString("  ·  "))
-                v.setProgressBar(R.id.nc_bar, 100, pct, false)
-                return v
-            }
-            b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                .setCustomContentView(view(R.layout.notif_card_small))
-                .setCustomBigContentView(view(R.layout.notif_card))
+        val toggle = if (paused) tr("Resume", "استئناف", "Reprendre") else tr("Pause", "إيقاف مؤقت", "Pause")
+        val cancel = tr("Cancel", "إلغاء", "Annuler")
+        val pic = rounded(j.thumb ?: BitmapFactory.decodeResource(c.resources, R.mipmap.ic_launcher))
+        fun view(layout: Int): RemoteViews {
+            val v = RemoteViews(c.packageName, layout)
+            v.setImageViewBitmap(R.id.nc_bg, pic)
+            v.setTextViewText(R.id.nc_title, j.name)
+            v.setTextViewText(R.id.nc_info, info.joinToString("  ·  "))
+            v.setProgressBar(R.id.nc_bar, 100, pct, false)
+            if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(R.id.nc_bar, "setProgressTintList", ColorStateList.valueOf(color()))
+            return v
         }
+        val big = view(R.layout.notif_card)
+        big.setTextViewText(R.id.nc_toggle, toggle)
+        big.setTextViewText(R.id.nc_cancel, cancel)
+        big.setOnClickPendingIntent(R.id.nc_toggle, action(c, if (paused) "resume" else "pause", j.id))
+        big.setOnClickPendingIntent(R.id.nc_cancel, action(c, "cancel", j.id))
+        if (Build.VERSION.SDK_INT >= 31) big.setColorStateList(R.id.nc_toggle, "setBackgroundTintList", ColorStateList.valueOf(color()))
+        b.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(view(R.layout.notif_card_small))
+            .setCustomBigContentView(big)
         return b.build()
+    }
+
+    /** centre square of the picture with rounded corners */
+    private fun rounded(src: Bitmap): Bitmap {
+        val side = minOf(src.width, src.height)
+        val out = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val canvas = Canvas(out)
+        canvas.drawRoundRect(RectF(0f, 0f, 192f, 192f), 40f, 40f, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        val x = (src.width - side) / 2
+        val y = (src.height - side) / 2
+        canvas.drawBitmap(src, Rect(x, y, x + side, y + side), Rect(0, 0, 192, 192), paint)
+        return out
     }
 
     fun done(j: Job) {
